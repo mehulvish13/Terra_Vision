@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FRA Atlas - MP (Simplified)</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        #map {
+            height: 600px;
+            width: 100%;
+            border: 1px solid #ccc;
+        }
+        .leaflet-popup-content {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        #debug {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px;
+            font-family: monospace;
+            max-height: 150px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <h2 style="text-align:center;">FRA Claims Map (Simplified Version)</h2>
+    <div id="map"></div>
+    <div id="debug"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    
+    <!-- Debug script -->
+    <script>
+        // Override console.log and console.error to display in debug panel
+        const debugDiv = document.getElementById('debug');
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        console.log = function() {
+            const args = Array.from(arguments);
+            originalLog.apply(console, args);
+            debugDiv.innerHTML += `<div style="color:#8f8">LOG: ${args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' ')}</div>`;
+            debugDiv.scrollTop = debugDiv.scrollHeight;
+        };
+        
+        console.error = function() {
+            const args = Array.from(arguments);
+            originalError.apply(console, args);
+            debugDiv.innerHTML += `<div style="color:#f88">ERROR: ${args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' ')}</div>`;
+            debugDiv.scrollTop = debugDiv.scrollHeight;
+        };
+        
+        // Log page load
+        console.log("Page loaded at " + new Date().toLocaleTimeString());
+    </script>
+    
+    <!-- New simplified script -->
+    <script src="{{ url_for('static', filename='script_new.js') }}"></script>
+</body>
+</html>

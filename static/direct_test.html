@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Direct Test Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        #map {
+            height: 80%;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <h2>Direct HTML File Test</h2>
+    <div id="map"></div>
+    <div id="log" style="height: 100px; overflow: auto; border: 1px solid #ccc; padding: 10px; margin-top: 10px;"></div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            logDiv.innerHTML += message + '<br>';
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        try {
+            log('Script started...');
+            
+            // Create map
+            log('Creating map...');
+            const map = L.map('map').setView([23.5, 78.5], 7);
+            log('Map created');
+            
+            // Add base layer
+            log('Adding tile layer...');
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            log('Tile layer added');
+            
+            // Add a marker
+            log('Adding marker...');
+            L.marker([23.5, 78.5])
+                .addTo(map)
+                .bindPopup('Madhya Pradesh center')
+                .openPopup();
+            log('Marker added');
+        } catch (error) {
+            log('ERROR: ' + error.message);
+        }
+    </script>
+</body>
+</html>

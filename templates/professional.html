@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRA Claims Atlas - Madhya Pradesh Forest Rights Mapping</title>
+    <meta name="description" content="Interactive mapping system for Forest Rights Act claims across Madhya Pradesh districts">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-map-marked-alt"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>FRA Claims Atlas</h1>
+                    <p>Madhya Pradesh Forest Rights Mapping System</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" id="help-btn">
+                    <i class="fas fa-question-circle"></i>
+                    Help
+                </button>
+                <button class="btn btn-primary" id="export-btn">
+                    <i class="fas fa-download"></i>
+                    Export Data
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <!-- Statistics Section -->
+            <section>
+                <h3><i class="fas fa-chart-bar"></i> Statistics Overview</h3>
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-card stat-total">
+                        <div class="stat-number" id="total-claims">0</div>
+                        <div class="stat-label">Total Claims</div>
+                    </div>
+                    <div class="stat-card stat-approved">
+                        <div class="stat-number" id="approved-claims">0</div>
+                        <div class="stat-label">Approved</div>
+                    </div>
+                    <div class="stat-card stat-pending">
+                        <div class="stat-number" id="pending-claims">0</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                    <div class="stat-card stat-rejected">
+                        <div class="stat-number" id="rejected-claims">0</div>
+                        <div class="stat-label">Rejected</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search Section -->
+            <section>
+                <h3><i class="fas fa-search"></i> Search & Filters</h3>
+                
+                <!-- District Search -->
+                <div class="filter-group">
+                    <label for="district-search">
+                        <i class="fas fa-map"></i> Search District
+                    </label>
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="district-search" class="form-control" 
+                               placeholder="Enter district name...">
+                    </div>
+                    <div class="search-results" id="search-results" style="display:none;"></div>
+                </div>
+
+                <!-- Status Filter -->
+                <div class="filter-group">
+                    <label for="status-filter">
+                        <i class="fas fa-filter"></i> Filter by Status
+                    </label>
+                    <select id="status-filter" class="form-control">
+                        <option value="">All Status</option>
+                        <option value="approved">Approved</option>
+                        <option value="pending">Pending</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+
+                <!-- Claim Type Filter -->
+                <div class="filter-group">
+                    <label for="type-filter">
+                        <i class="fas fa-tags"></i> Filter by Type
+                    </label>
+                    <select id="type-filter" class="form-control">
+                        <option value="">All Types</option>
+                        <option value="individual">Individual</option>
+                        <option value="community">Community</option>
+                    </select>
+                </div>
+
+                <!-- Area Range Filter -->
+                <div class="filter-group">
+                    <label for="area-filter">
+                        <i class="fas fa-ruler"></i> Area Range (acres)
+                    </label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="number" id="area-min" class="form-control" 
+                               placeholder="Min" min="0" step="0.1">
+                        <input type="number" id="area-max" class="form-control" 
+                               placeholder="Max" min="0" step="0.1">
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
+                    <button class="btn btn-primary" id="apply-filters" style="flex: 1;">
+                        <i class="fas fa-check"></i> Apply
+                    </button>
+                    <button class="btn btn-outline" id="clear-filters" style="flex: 1;">
+                        <i class="fas fa-times"></i> Clear
+                    </button>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section style="margin-top: 2rem;">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <button class="btn btn-outline" id="zoom-to-mp">
+                        <i class="fas fa-expand-arrows-alt"></i> Zoom to MP
+                    </button>
+                    <button class="btn btn-outline" id="toggle-satellite">
+                        <i class="fas fa-satellite"></i> Satellite View
+                    </button>
+                    <button class="btn btn-outline" id="show-all-claims">
+                        <i class="fas fa-eye"></i> Show All Claims
+                    </button>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Map Container -->
+        <main class="map-container">
+            <div class="map-header">
+                <div class="map-title">
+                    <i class="fas fa-map"></i> Interactive Claims Map
+                </div>
+                <div class="map-controls">
+                    <button class="control-btn" id="fullscreen-btn" title="Toggle Fullscreen">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                    <button class="control-btn" id="refresh-btn" title="Refresh Map">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="control-btn" id="layers-btn" title="Map Layers">
+                        <i class="fas fa-layers"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="map" role="application" aria-label="Interactive map showing FRA claims"></div>
+            
+            <!-- Loading overlay -->
+            <div id="map-loading" class="loading" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: none;">
+                <div class="spinner"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 FRA Claims Atlas. Forest Rights Act Implementation Monitoring System.</p>
+        <p>Designed for Madhya Pradesh Forest Department | Data updated in real-time</p>
+    </footer>
+
+    <!-- Help Modal -->
+    <div id="help-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 2rem; border-radius: var(--border-radius); max-width: 600px; width: 90%; max-height: 80%; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="color: var(--primary-color);"><i class="fas fa-question-circle"></i> How to Use FRA Claims Atlas</h2>
+                <button id="close-help" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            
+            <div style="line-height: 1.6;">
+                <h3>Getting Started</h3>
+                <ul>
+                    <li><strong>View Claims:</strong> Click on any district to see FRA claims in that area</li>
+                    <li><strong>Search:</strong> Use the search box to quickly find a specific district</li>
+                    <li><strong>Filter:</strong> Apply filters to view claims by status, type, or area range</li>
+                </ul>
+
+                <h3>Understanding the Map</h3>
+                <ul>
+                    <li><strong>Green markers:</strong> Approved claims</li>
+                    <li><strong>Orange markers:</strong> Pending claims</li>
+                    <li><strong>Red markers:</strong> Rejected claims</li>
+                    <li><strong>District boundaries:</strong> Click to view claims within each district</li>
+                </ul>
+
+                <h3>Features</h3>
+                <ul>
+                    <li><strong>Statistics:</strong> View real-time statistics in the sidebar</li>
+                    <li><strong>Export:</strong> Download claims data for analysis</li>
+                    <li><strong>Responsive:</strong> Works on desktop, tablet, and mobile devices</li>
+                </ul>
+
+                <h3>About Forest Rights Act (FRA)</h3>
+                <p>The Scheduled Tribes and Other Traditional Forest Dwellers (Recognition of Forest Rights) Act, 2006, recognizes the rights of forest-dwelling communities to forest resources for livelihood, habitation, and other socio-cultural needs.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/professional.js') }}"></script>
+</body>
+</html>

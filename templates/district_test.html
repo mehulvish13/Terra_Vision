@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>District Boundaries Test</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body { margin: 0; padding: 20px; font-family: Arial, sans-serif; }
+        #map { height: 500px; width: 100%; border: 2px solid #333; }
+        #debug { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>District Boundaries Test</h1>
+    <div id="debug">Loading...</div>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const debugDiv = document.getElementById('debug');
+        
+        function log(message) {
+            console.log(message);
+            debugDiv.innerHTML += '<br>' + message;
+        }
+
+        log('Initializing map...');
+        
+        // Initialize map
+        const map = L.map('map').setView([23.2599, 77.4126], 7);
+        
+        // Add tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+        
+        log('Map initialized. Loading districts...');
+        
+        // Load districts
+        fetch('/static/data/districts.geojson')
+            .then(response => {
+                log('Fetch response status: ' + response.status);
+                if (!response.ok) throw new Error('Failed to load districts');
+                return response.json();
+            })
+            .then(data => {
+                log('Districts data loaded. Features: ' + data.features.length);
+                
+                // Add districts to map with very visible styling
+                L.geoJSON(data, {
+                    style: {
+                        fillColor: '#ff0000',
+                        weight: 4,
+                        opacity: 1,
+                        color: '#000000',
+                        fillOpacity: 0.5
+                    },
+                    onEachFeature: function(feature, layer) {
+                        const districtName = feature.properties.district || 'Unknown';
+                        layer.bindPopup('<strong>' + districtName + '</strong>');
+                        log('Added district: ' + districtName);
+                    }
+                }).addTo(map);
+                
+                log('Districts rendered successfully!');
+            })
+            .catch(error => {
+                log('ERROR: ' + error.message);
+                console.error('Error:', error);
+            });
+    </script>
+</body>
+</html>

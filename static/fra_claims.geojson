@@ -1,0 +1,66 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [78.5, 23.2]
+      },
+      "properties": {
+        "name": "Ramesh",
+        "claim_id": "FRA-003",
+        "status": "Approved",
+        "area": "4 acres",
+        "village": "Mandla",
+        "photos": [
+          "/static/photos/claim1_1.jpg",
+          "/static/photos/claim1_2.jpg"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "claim_id": "FRA-001",
+        "name": "Suresh Kumar",
+        "village": "Mandla",
+        "status": "Approved",
+        "area": "2.5 hectares"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.5, 22.6],
+            [80.55, 22.6],
+            [80.55, 22.65],
+            [80.5, 22.65],
+            [80.5, 22.6]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "claim_id": "FRA-002",
+        "village": "Balaghat",
+        "status": "Pending",
+        "area": "1.2 hectares"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.8, 22.0],
+            [80.85, 22.0],
+            [80.85, 22.05],
+            [80.8, 22.05],
+            [80.8, 22.0]
+          ]
+        ]
+      }
+    }
+  ]
+}

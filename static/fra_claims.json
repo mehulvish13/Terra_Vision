@@ -1,0 +1,29 @@
+[
+  {
+    "claimant_name": "Ramesh Singh",
+    "village": "Village A",
+    "gram_panchayat": "Panchayat 1",
+    "claim_type": "IFR",
+    "status": "Approved",
+    "latitude": 23.15,
+    "longitude": 79.9,
+    "district": "Jabalpur",
+    "images": [
+      "/static/photos/jabalpur1.jpg",
+      "/static/photos/jabalpur2.jpg"
+    ]
+  },
+  {
+    "claimant_name": "Suresh Kumar",
+    "village": "Village B",
+    "gram_panchayat": "Panchayat 2",
+    "claim_type": "CR",
+    "status": "Pending",
+    "latitude": 23.2,
+    "longitude": 79.92,
+    "district": "Jabalpur",
+    "images": [
+      "/static/photos/jabalpur3.jpg"
+    ]
+  }
+]
