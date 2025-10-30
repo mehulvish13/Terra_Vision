@@ -47,29 +47,13 @@ claims_data = load_claims_data()
 def index():
     return render_template('index.html')
     
-@app.route('/test')
-def test_map():
-    return render_template('test.html')
-    
-@app.route('/minimal')
-def minimal_map():
-    return render_template('minimal.html')
-    
-@app.route('/jquery')
-def jquery_test():
-    return render_template('jquery_test.html')
-    
-@app.route('/simplified')
-def simplified():
-    return render_template('simplified.html')
-    
-@app.route('/fixed')
-def fixed():
-    return render_template('fixed.html')
+@app.route('/terra_vision')
+def terra_vision():
+    return render_template('terra_vision.html')
 
-@app.route('/hello')
-def hello():
-    return "Hello, World!"
+@app.route('/professional')
+def professional():
+    return render_template('professional.html')
 
 @app.route('/api/database-status')
 def database_status():
